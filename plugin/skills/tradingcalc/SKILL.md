@@ -1,6 +1,6 @@
 ---
 name: tradingcalc
-description: Compute trading math with exact numbers instead of estimates, through TradingCalc's MCP tools. Options (Black-Scholes price and Greeks, payoff and breakeven, covered call, implied volatility), forex (position size, pip value, margin, swap, currency conversion, correlation), risk statistics (VaR, Sharpe ratio, Kelly, GARCH, tearsheet) and crypto futures (PnL, liquidation price, breakeven, funding cost). Use whenever a question needs a number a person might act on.
+description: Compute trading math with exact numbers instead of estimates, through TradingCalc's MCP tools. Options (Black-Scholes price and Greeks, payoff and breakeven, covered call, implied volatility), forex (position size, pip value, margin, swap, currency conversion, correlation), risk statistics (VaR, Sharpe ratio, Kelly, GARCH, tearsheet) crypto futures (PnL, liquidation price, breakeven, funding cost), spot crypto trades (profit, target sell price, DCA, average buy price) and time value of money (NPV, IRR, CAGR, bond price, future and present value, APR and APY). Use whenever a question needs a number a person might act on.
 license: MIT
 ---
 
@@ -10,7 +10,7 @@ license: MIT
 
 Gives you exact answers to trading math questions instead of a language-model estimate. The
 TradingCalc MCP server exposes deterministic tools (the current list and count are on tradingcalc.io and in tools/list) across options, forex, risk statistics,
-crypto futures, on-chain token checks and prediction markets. The same inputs always return the
+crypto futures, spot crypto trades, time value of money, on-chain token checks and prediction markets. The same inputs always return the
 same outputs, and the core calculators are checked against canonical test vectors on a
 public page (`https://tradingcalc.io/verify`).
 
@@ -52,6 +52,19 @@ Crypto futures and perpetuals
 - "What is my breakeven including fees?" : `workflow.run_breakeven_planning`
 - "How much funding will I pay holding 3 days?" : `workflow.run_funding_cost`
 - "Run a full pre-trade check on this setup" : `workflow.run_pre_trade_check`
+
+Spot crypto trades (coins bought outright, no leverage)
+- "How much did I make on this buy and sell after fees?" : `workflow.run_crypto_profit`
+- "What price do I need to sell at for a 25% return?" : `workflow.run_target_sell_price`
+- "What is my average after buying $100 at each of these prices?" : `workflow.run_spot_dca`
+- "What is my real entry price after these buys and sells?" : `workflow.run_average_buy_price`
+
+Time value of money
+- "Is this cash flow worth it at a 10% discount rate?" : `workflow.run_npv`, `workflow.run_irr`
+- "What will my savings grow to?" : `workflow.run_future_value` (the reverse: `workflow.run_present_value`)
+- "What yearly growth rate turns 10,000 into 25,000?" : `workflow.run_cagr`
+- "What is this bond worth, and what is its duration?" : `workflow.run_bond_price`
+- "What APY is a 12% APR compounded monthly?" : `workflow.run_apy_apr_converter`
 
 Also available: on-chain token and wallet checks (`workflow.run_token_risk_check`,
 `workflow.run_wallet_flag_check`, `workflow.run_swap_price_impact`) and prediction-market odds
