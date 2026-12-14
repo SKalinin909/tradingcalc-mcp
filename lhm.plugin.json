@@ -103,7 +103,7 @@
     {
       "name": "workflow.run_liquidation_safety",
       "title": "Liquidation Safety",
-      "description": "Calculate the liquidation price for an isolated-margin futures position with one flat maintenance margin rate (mmr, which you supply from your exchange's tier), unless you use the tiered mode described below. The default is isolated: it does not model a cross account. To get a cross-account figure pass walletBalance, otherMaintenanceMargin and otherUnrealizedPnl (any of them switches to cross, with size required), plus tiers for tiered maintenance margin; there is no separate marginMode parameter. The flat model is generic, for linear and inverse alike, not any one exchange's engine. By default the maintenance margin is taken on the position value at the liquidation price (the form Bybit, KuCoin and Hyperliquid document); mmBase \"entry\" takes it on the entry value (the form MEXC documents); liqFeeRate adds a liquidation fee to the rate (KuCoin). Optional tiered mode, for tiered maintenance margin and shared (cross) collateral after the Binance USD-M help page (linear) and the Bybit inverse and Binance COIN-M definitions (inverse, size in USD contracts, tier bands, cum, wallet and other-position fields all in the base coin): pass size (required there) and tiers (upTo, mmr, optional cum), optionally walletBalance, otherMaintenanceMargin, otherUnrealizedPnl. In that mode mmr is used only when tiers are left out, mmBase \"entry\" and liqFeeRate are refused, the last tier is open-ended, and the tier used is the one that holds the notional at the liquidation price (our choice, exchanges do not publish theirs); tier rows are supplied by you, never fetched here (for the current tiers of an exchange by symbol use workflow.run_liquidation_live), and the result then also carries tier {index, mmr, cum}. Without those fields it is the flat model: no tiers and no shared collateral, so it can differ from an exchange's own figure. Edge cases: entryPrice and leverage above zero; mmr 0 to 0.2 (default 0.005); liqFeeRate 0 to 0.05 (default 0, refused in tiered mode); tiered mode needs size, 1 to 50 tiers ascending by upTo, mmr 0 to 0.5 never lower than the previous tier, only the last tier may leave out upTo, and a cum that disagrees with the tier rates is an error; walletBalance above zero, otherOpenMaintenanceMargin 0 or more. Not covered: auto-deleveraging, partial liquidation, mark price versus last price, funding paid while open, and the exchange own engine, which may differ. Use when user asks \"where will I get liquidated?\" or \"how close is my liq price?\". Returns: liqPrice (the price). liqPrice is null when the position cannot be liquidated: an inverse short whose margin covers any price rise (at 1x or less with the default mmBase; with mmBase \"entry\" only a little below 1x), or whose price would be more than 1e9 times the entry. Check for null before doing arithmetic on it. When mmr plus liqFeeRate is at least 1/leverage the position is already at or below its maintenance margin at entry: liqPrice is the entry price and liquidatedAtEntry is true.",
+      "description": "Calculate the liquidation price for an isolated-margin futures position with one flat maintenance margin rate (mmr, which you supply from your exchange's tier), unless you use the tiered mode described below. The default is isolated: it does not model a cross account. To get a cross-account figure pass walletBalance, otherMaintenanceMargin and otherUnrealizedPnl (any of them switches to cross, with size required), plus tiers for tiered maintenance margin; there is no separate marginMode parameter. The flat model is generic, for linear and inverse alike, not any one exchange's engine. By default the maintenance margin is taken on the position value at the liquidation price (the form Bybit, KuCoin and Hyperliquid document); mmBase \"entry\" takes it on the entry value (the form MEXC documents); liqFeeRate adds a liquidation fee to the rate (KuCoin). Optional tiered mode, for tiered maintenance margin and shared (cross) collateral after the Binance USD-M help page (linear) and the Bybit inverse and Binance COIN-M definitions (inverse, size in USD contracts, tier bands, cum, wallet and other-position fields all in the base coin): pass size (required there) and tiers (upTo, mmr, optional cum), optionally walletBalance, otherMaintenanceMargin, otherUnrealizedPnl. In that mode mmr is used only when tiers are left out, mmBase \"entry\" and liqFeeRate are refused, the last tier is open-ended, and the tier used is the one that holds the notional at the liquidation price (our choice, exchanges do not publish theirs); tier rows are supplied by you, never fetched here (for the current tiers of an exchange by symbol use workflow.run_liquidation_live), and the result then also carries tier {index, mmr, cum}. Without those fields it is the flat model: no tiers and no shared collateral, so it can differ from an exchange's own figure. Edge cases: entryPrice and leverage above zero; mmr 0 to 0.2 (default 0.005); liqFeeRate 0 to 0.05 (default 0, refused in tiered mode); tiered mode needs size, 1 to 50 tiers ascending by upTo, mmr 0 to 0.5 never lower than the previous tier, only the last tier may leave out upTo, and a cum that disagrees with the tier rates is an error; walletBalance above zero, otherOpenMaintenanceMargin 0 or more. Not covered: auto-deleveraging, partial liquidation, mark price versus last price, funding paid while open, and the exchange own engine, which may differ. Use when user asks \"where will I get liquidated?\" or \"how close is my liq price?\" with a margin rate or tier table given; when the user names an exchange and a symbol and gives no tier table, use workflow.run_liquidation_live instead. Returns: liqPrice (the price). liqPrice is null when the position cannot be liquidated: an inverse short whose margin covers any price rise (at 1x or less with the default mmBase; with mmBase \"entry\" only a little below 1x), or whose price would be more than 1e9 times the entry. Check for null before doing arithmetic on it. When mmr plus liqFeeRate is at least 1/leverage the position is already at or below its maintenance margin at entry: liqPrice is the entry price and liquidatedAtEntry is true.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -349,7 +349,7 @@
           },
           "fundingRate": {
             "type": "number",
-            "description": "Funding rate per funding interval as a fraction, e.g. 0.0001 (per 8h unless intervalHours says otherwise)"
+            "description": "Funding rate per funding interval as a DECIMAL FRACTION, not a percent: 0.0001 means 0.01%, so a quoted 0.0125% is 0.000125 (per 8h unless intervalHours says otherwise)"
           },
           "days": {
             "type": "number",
@@ -646,7 +646,7 @@
           },
           "fundingRatePct": {
             "type": "number",
-            "description": "Current funding rate per funding interval as a percentage, e.g. 0.01 (per 8h unless intervalHours says otherwise). Used for cost estimate."
+            "description": "Current funding rate per funding interval in PERCENT: 0.01 means 0.01%, so a quoted 0.0125% is 0.0125 (per 8h unless intervalHours says otherwise). Used for cost estimate."
           },
           "intervalHours": {
             "type": "number",
@@ -740,7 +740,7 @@
           },
           "fundingRatePct": {
             "type": "number",
-            "description": "Funding rate per interval as percentage, e.g. 0.01 for 0.01%"
+            "description": "Funding rate per interval in PERCENT: 0.01 means 0.01%, so a quoted 0.0125% is 0.0125, never 0.000125"
           },
           "intervalHours": {
             "type": "number",
@@ -1397,7 +1397,7 @@
           },
           "funding_rate": {
             "type": "number",
-            "description": "Funding rate per funding interval (decimal, e.g. 0.0001)"
+            "description": "Funding rate per funding interval as a DECIMAL FRACTION, not a percent: 0.0001 means 0.01%, so a quoted 0.0125% is 0.000125"
           },
           "funding_interval_hours": {
             "type": "number",
@@ -4455,7 +4455,7 @@
     {
       "name": "workflow.run_cross_venue_arbitrage",
       "title": "Cross Venue Arbitrage",
-      "description": "Checks 2-5 quotes for the SAME real-world binary bet across venues (or manually-supplied probabilities) for a direction-independent price gap at the quoted prices: \"Yes\" at whichever venue quotes it cheapest, \"No\" at whichever venue quotes \"Yes\" most expensively (its own \"No\" price is assumed to be 1 minus its own \"Yes\" price, the standard complementary-binary convention). Reports isArbitrage, the cost to lock in $1 of guaranteed payout, the locked-in profit and ROI at the quoted prices for a given stake, and which venue quotes each side. feePctPerLeg is an optional per-leg trading-fee rate that can and does erase a real-looking spread - reported honestly via isArbitrage rather than always showing a positive number. Edge cases: 2 to 5 quotes or 2 to 5 manualProbabilitiesPct (each 0.01 to 99.99); stakeUsd above zero; feePctPerLeg 0 to 0.2 (default 0). The No price of a venue is taken as 1 minus its Yes price. A gap that fees erase is reported as isArbitrage false. Not covered: the identifiers being the same bet and resolving the same way (you confirm that), order book depth and slippage, withdrawal and deposit costs, settlement-rule differences, and capital lock-up until resolution. Use when user asks \"can I arbitrage this bet across venues?\" or \"does the quoted price gap survive fees?\". The caller asserts the venues quote the same bet; this tool does not verify that. If available is false, do not use any result field (computed figures and any verdict are null or empty), so read available first.",
+      "description": "Checks 2-5 quotes for the SAME real-world binary bet across venues (or manually-supplied probabilities) for a direction-independent price gap at the quoted prices: \"Yes\" at whichever venue quotes it cheapest, \"No\" at whichever venue quotes \"Yes\" most expensively (its own \"No\" price is assumed to be 1 minus its own \"Yes\" price, the standard complementary-binary convention). Reports isArbitrage, the cost to lock in $1 of guaranteed payout, the locked-in profit and ROI at the quoted prices for a given stake, and which venue quotes each side. feeFractionPerLeg (older name feePctPerLeg, same fraction) is an optional per-leg trading-fee rate that can and does erase a real-looking spread - reported honestly via isArbitrage rather than always showing a positive number. Edge cases: 2 to 5 quotes or 2 to 5 manualProbabilitiesPct (each 0.01 to 99.99); stakeUsd above zero; feeFractionPerLeg 0 to 0.2 as a fraction, 0.01 is 1% (default 0). The No price of a venue is taken as 1 minus its Yes price. A gap that fees erase is reported as isArbitrage false. Not covered: the identifiers being the same bet and resolving the same way (you confirm that), order book depth and slippage, withdrawal and deposit costs, settlement-rule differences, and capital lock-up until resolution. Use when user asks \"can I arbitrage this bet across venues?\" or \"does the quoted price gap survive fees?\". The caller asserts the venues quote the same bet; this tool does not verify that. If available is false, do not use any result field (computed figures and any verdict are null or empty), so read available first.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4502,9 +4502,17 @@
             "type": "number",
             "description": "Total capital to deploy across both legs"
           },
+          "feeFractionPerLeg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.2,
+            "description": "Optional per-leg trading fee as a FRACTION of the price: 0.01 means 1%, 0.001 means 0.1%, 0.02 means 2%; maximum 0.2 (20%). Default 0. Use this field for any fee."
+          },
           "feePctPerLeg": {
             "type": "number",
-            "description": "Optional per-leg trading-fee rate, e.g. 0.02 for 2% (default 0)"
+            "minimum": 0,
+            "maximum": 0.2,
+            "description": "Older name of feeFractionPerLeg, kept so existing callers keep working; the value is the same FRACTION, not a percent (0.01 is 1%). Prefer feeFractionPerLeg."
           }
         },
         "required": [
