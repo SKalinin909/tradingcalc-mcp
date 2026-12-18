@@ -15,8 +15,6 @@ same outputs.
   tearsheet.
 - **Crypto futures:** PnL, liquidation price, breakeven, position sizing, funding cost and a full
   pre-trade check across the supported exchanges, including coin-margined (inverse) contracts.
-- **Spot crypto:** profit after fees, target sell price, DCA and average buy price.
-- **Time value of money:** present and future value, NPV, IRR, CAGR, APR and APY, bond price and duration.
 - Also on-chain token and wallet checks and prediction-market odds.
 
 The plugin bundles one skill that tells Claude when to use each tool, and the connection to the
@@ -24,7 +22,7 @@ server at `https://tradingcalc.io/api/mcp`.
 
 ## Install
 
-Add the plugin from the Claude plugin directory. No account or API key is
+Add the plugin from the Claude plugin directory once it is listed there. No account or API key is
 needed for normal use. To use only the tools without the plugin, add the remote MCP server
 `https://tradingcalc.io/api/mcp` as a custom connector.
 
