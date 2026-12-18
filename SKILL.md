@@ -1,6 +1,6 @@
 ---
 name: tradingcalc
-description: Compute trading math with exact numbers instead of estimates, through TradingCalc's MCP tools. Options (Black-Scholes price and Greeks, payoff and breakeven, covered call, implied volatility), forex (position size, pip value, margin, swap, currency conversion, correlation), risk statistics (VaR, Sharpe ratio, Kelly, GARCH, tearsheet) crypto futures (PnL, liquidation price, breakeven, funding cost), spot crypto trades (profit, target sell price, DCA, average buy price) and time value of money (NPV, IRR, CAGR, bond price, future and present value, APR and APY). Use whenever a question needs a number a person might act on.
+description: Compute trading math with exact numbers instead of estimates, through TradingCalc's MCP tools. Options (Black-Scholes price and Greeks, payoff and breakeven, covered call, implied volatility), forex (position size, pip value, margin, swap, currency conversion, correlation), risk statistics (VaR, Sharpe ratio, Kelly, GARCH, tearsheet), crypto futures (PnL, liquidation price, breakeven, funding cost), spot crypto trades (profit, target sell price, DCA, average buy price) and time value of money (NPV, IRR, CAGR, bond price, future and present value, APR and APY). Use whenever a question needs a number a person might act on.
 license: MIT
 ---
 
